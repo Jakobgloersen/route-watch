@@ -2,8 +2,9 @@ name: watch
 
 on:
   schedule:
-    - cron: "*/5 * * * *"   # every 5 min (GitHub's minimum; runs can be a few minutes late at busy times)
-  workflow_dispatch:         # lets you start a check by hand from the Actions tab
+    - cron: "*/5 * * * *"       # Hertz Freerider (GitHub's minimum; runs can be a few minutes late at busy times)
+    - cron: "2-59/15 * * * *"   # Imoova + Indie Campers (larger pages, checked less often)
+  workflow_dispatch:             # lets you start a check of all sites by hand from the Actions tab
     inputs:
       test:
         description: "Send a test alert (opens a test issue)"
@@ -25,11 +26,13 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - name: Check hertzfreerider.no
+      - name: Check sites
         run: python3 watch_hertz.py ${{ inputs.test && '--test' || '' }}
         env:
+          SOURCES: ${{ github.event.schedule == '2-59/15 * * * *' && 'imoova,indie' || (github.event_name == 'schedule' && 'hertz' || 'hertz,imoova,indie') }}
           SEEN_FILE: cloud_seen.json
           NEW_CARS_FILE: new_cars.md
+          PROBLEMS_FILE: problems.md
 
       - name: Save seen cars / keep schedule alive
         run: |
@@ -47,3 +50,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh issue create --assignee "$GITHUB_REPOSITORY_OWNER" --title "$(head -n1 new_cars.md)" --body "$(tail -n +2 new_cars.md)"
+
+      - name: Open an issue if a site can no longer be read (once, until closed)
+        if: hashFiles('problems.md') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="$(head -n1 problems.md)"
+          if ! gh issue list --state open --json title --jq '.[].title' | grep -Fxq "$title"; then
+            gh issue create --assignee "$GITHUB_REPOSITORY_OWNER" --title "$title" --body "$(tail -n +2 problems.md)"
+          fi

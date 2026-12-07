@@ -1,30 +1,52 @@
 #!/usr/bin/env python3
-"""Watch hertzfreerider.no for relocation cars Trondheim -> Oslo / Fredrikstad / Sarpsborg / Moss.
+"""Watch one-way relocation deals from Trondheim to Oslo / Fredrikstad / Sarpsborg / Moss.
 
-Polls the site's public JSON feed, remembers which routes it has already
-reported (seen.json), and sends a macOS notification for each new match.
-On GitHub Actions, new matches are written to NEW_CARS_FILE and opened as an issue.
+Sources:
+  hertz   hertzfreerider.no: free one-way rental cars (public JSON feed)
+  imoova  imoova.com: camper relocations, about EUR 1/night plus a booking fee (public table page)
+  indie   indiecampers.com: discounted one-way camper deals (public deals page)
+
+Remembers what it has already reported (seen.json) and alerts once per new match:
+a macOS notification on the Mac. On GitHub Actions, matches are written to NEW_CARS_FILE
+and opened as an issue, which GitHub emails to you. If a site changes so the watcher can
+no longer read it, that is written to PROBLEMS_FILE and opened as an issue too.
 """
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
+import time
+import urllib.error
 import urllib.request
 from datetime import datetime
 from pathlib import Path
 
 # --- settings -------------------------------------------------------------
-FROM_KEYWORDS = ["TRONDHEIM"]            # matches TRONDHEIM SLUPPEN + TRONDHEIM LUFTHAVN (Værnes)
-TO_KEYWORDS = ["OSLO", "FREDRIKSTAD", "SARPSBORG", "MOSS"] # OSLO matches all Oslo stations incl. OSLO LUFTHAVN (Gardermoen)
+FROM_KEYWORDS = ["TRONDHEIM"]                            # Hertz: Sluppen + Lufthavn (Værnes)
+TO_KEYWORDS = ["OSLO", "FREDRIKSTAD", "SARPSBORG", "MOSS"]  # OSLO includes Oslo Lufthavn (Gardermoen)
+ROUTE_LABEL = "Trondheim → Oslo/Fredrikstad/Sarpsborg/Moss"
+SLOW_SOURCE_MINUTES = 15   # on the Mac, check imoova/indie at most this often (larger pages)
 # --------------------------------------------------------------------------
 
-API = "https://hertzfreerider.no/api/transport-routes/?country=NORWAY"
-SITE = "https://hertzfreerider.no/no-no/"
+HERTZ_API = "https://hertzfreerider.no/api/transport-routes/?country=NORWAY"
+HERTZ_SITE = "https://hertzfreerider.no/no-no/"
+IMOOVA_TABLE = "https://www.imoova.com/relocations/table/europe"
+INDIE_DEALS = "https://indiecampers.com/deals?pick_up_location={}"
+INDIE_PICKUPS = ["trondheim-offers"]
+UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131 Safari/537.36"
+
 HERE = Path(__file__).resolve().parent
 SEEN_FILE = HERE / os.environ.get("SEEN_FILE", "seen.json")
+LAST_CHECK_FILE = HERE / "last_checked.json"   # Mac only: when the slow sources were last checked
 LOG_FILE = HERE / "watch.log"
-NEW_CARS_FILE = os.environ.get("NEW_CARS_FILE", "")  # GitHub: new cars are written here and turned into an issue (= email)
+NEW_CARS_FILE = os.environ.get("NEW_CARS_FILE", "")
+PROBLEMS_FILE = os.environ.get("PROBLEMS_FILE", "")
+
+
+class SourceBroken(Exception):
+    """The site answered, but not in the shape we expect: the watcher needs fixing."""
 
 
 def log(msg):
@@ -33,17 +55,135 @@ def log(msg):
         f.write(f"{datetime.now():%Y-%m-%d %H:%M:%S}  {msg}\n")
 
 
-def loc_matches(loc, keywords):
-    text = f"{loc.get('name', '')} {loc.get('city', '')}".upper()
+def get(url, accept="text/html"):
+    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": accept, "Accept-Language": "en"})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            return r.read().decode("utf-8", errors="replace")
+    except urllib.error.HTTPError as e:
+        if 400 <= e.code < 500 and e.code != 429:  # blocked or page moved; 5xx/429 are usually temporary
+            raise SourceBroken(f"HTTP {e.code} from {url}") from e
+        raise
+
+
+def matches(name, extra, keywords):
+    text = f"{name or ''} {extra or ''}".upper()
     return any(k in text for k in keywords)
 
 
-def fmt(ts):
+def fmt_time(ts):
     try:
         return datetime.fromisoformat(ts).strftime("%d.%m %H:%M")
     except (TypeError, ValueError):
         return str(ts)
 
+
+def fmt_date(ts):
+    try:
+        return datetime.fromisoformat(ts).strftime("%d.%m")
+    except (TypeError, ValueError):
+        return str(ts)
+
+
+def money(cents, currency):
+    amount = f"{cents / 100:g}"
+    return f"€{amount}" if currency == "EUR" else f"{amount} {currency}"
+
+
+def match(key, source, route, msg, link):
+    return {"key": key, "source": source, "route": route, "msg": msg, "link": link}
+
+
+# --- sources --------------------------------------------------------------
+
+def check_hertz():
+    groups = json.loads(get(HERTZ_API, "application/json"))
+    if not isinstance(groups, list):
+        raise SourceBroken("hertz: unexpected response from the route feed")
+    routes = [r for g in groups for r in g.get("routes", [])]
+    found = []
+    for r in routes:
+        p, d = r["pickupLocation"], r["returnLocation"]
+        if matches(p["name"], p.get("city"), FROM_KEYWORDS) and matches(d["name"], d.get("city"), TO_KEYWORDS):
+            found.append(match(
+                f"hertz:{r['id']}", "Hertz Freerider", f"{p['name'].title()} → {d['name'].title()}",
+                f"{r.get('carModel', '?')}. Hent fra {fmt_time(r.get('availableAt'))}, "
+                f"lever innen {fmt_time(r.get('latestReturn'))}. Gratis.",
+                HERTZ_SITE))
+    return found, f"{len(routes)} routes"
+
+
+def _js_string(raw):
+    try:
+        return json.loads(f'"{raw}"')
+    except ValueError:
+        return raw
+
+
+def check_imoova():
+    page = get(IMOOVA_TABLE)
+    items = []
+    # The page embeds every listed relocation as {__typename:"RelocationTableItem",key:value,...}
+    for m in re.finditer(r'\{__typename:"RelocationTableItem",(.*?)\}', page):
+        body = m.group(1)
+        item = {k: _js_string(v) for k, v in re.findall(r'(\w+):"((?:[^"\\]|\\.)*)"', body)}
+        item.update({k: int(v) for k, v in re.findall(r'(\w+):(-?\d+)(?=,|$)', body)})
+        items.append(item)
+    if not items:
+        raise SourceBroken("imoova: no relocations found on the table page (page layout changed?)")
+    found = []
+    for r in items:
+        if not (matches(r.get("departure_city_name"), r.get("departure_city_slug"), FROM_KEYWORDS)
+                and matches(r.get("delivery_city_name"), r.get("delivery_city_slug"), TO_KEYWORDS)):
+            continue
+        cur = r.get("currency", "EUR")
+        unit = {"NIGHT": "natt", "DAY": "døgn"}.get(r.get("hire_unit_type"), "dag")
+        found.append(match(
+            f"imoova:{r['reference']}", "Imoova", f"{r['departure_city_name']} → {r['delivery_city_name']}",
+            f"{r.get('vehicle_name', '?')} ({r.get('vehicle_seatbelts', '?')} seter). "
+            f"Ledig {fmt_date(r.get('available_from_date'))}–{fmt_date(r.get('available_to_date'))}, "
+            f"{r.get('relocation_units', '?')}+{r.get('extra_units', 0)} netter. "
+            f"{money(r.get('hire_unit_rate', 0), cur)}/{unit} + {money(r.get('booking_fee_amount', 0), cur)} bookinggebyr.",
+            f"https://www.imoova.com/relocations/europe/{r['departure_city_slug']}-to-{r['delivery_city_slug']}/{r['reference']}"))
+    return found, f"{len(items)} relocations"
+
+
+def check_indie():
+    found, total = [], 0
+    for pickup in INDIE_PICKUPS:
+        page = get(INDIE_DEALS.format(pickup))
+        chunks = re.findall(r'self\.__next_f\.push\(\[1,"(.*?)"\]\)</script>', page, flags=re.S)
+        payload = "".join(_js_string(c) for c in chunks)
+        i = payload.find('"initialSearch":')
+        if i < 0:
+            raise SourceBroken("indie: deals data not found on the deals page (page layout changed?)")
+        search, _ = json.JSONDecoder().raw_decode(payload, i + len('"initialSearch":'))
+        listings = (search.get("results") or {}).get("listings")
+        if listings is None:
+            raise SourceBroken(f"indie: deals page returned no results block ({search.get('kind')})")
+        for l in listings:
+            total += 1
+            pick, drop = l.get("pick_up_location", ""), l.get("drop_off_location", "")
+            if not (matches(pick, "", FROM_KEYWORDS) and matches(drop, "", TO_KEYWORDS)):
+                continue
+            for d in l.get("deals", []):
+                dr = d.get("date_range", {})
+                van = d.get("van_category", "?").replace("-", " ").title()
+                found.append(match(
+                    f"indie:{pick}:{drop}:{d.get('van_category')}:{dr.get('earliest_checkin')}",
+                    "Indie Campers", f"{pick.replace('-offers', '').title()} → {drop.title()}",
+                    f"{van} ({d.get('passengers', '?')} pers.). Fra €{d.get('price_range', {}).get('min', '?')}/natt, "
+                    f"{fmt_date(dr.get('earliest_checkin'))}–{fmt_date(dr.get('latest_checkout'))}, "
+                    f"maks {d.get('max_nights', '?')} netter.",
+                    f"https://indiecampers.com/deals?pick_up_location={pick}&drop_off_location={drop}"))
+    return found, f"{total} deals from {', '.join(INDIE_PICKUPS)}"
+
+
+SOURCES = {"hertz": check_hertz, "imoova": check_imoova, "indie": check_indie}
+SLOW_SOURCES = ["imoova", "indie"]
+
+
+# --- alerts -----------------------------------------------------------------
 
 def notify_mac(title, message):
     if not shutil.which("osascript"):  # not on a Mac (e.g. GitHub Actions)
@@ -53,50 +193,63 @@ def notify_mac(title, message):
     subprocess.run(["osascript", "-e", script], check=False)
 
 
-def write_new_cars(lines, title):
-    if NEW_CARS_FILE:
-        Path(NEW_CARS_FILE).write_text(title + "\n" + "\n".join(lines) + f"\n\nBook: {SITE}\n")
+def write_file(path, title, lines):
+    if path:
+        Path(path).write_text(title + "\n" + "\n".join(lines) + "\n")
+
+
+def sources_to_run():
+    if os.environ.get("SOURCES"):  # GitHub Actions picks the sources per schedule
+        return [s.strip() for s in os.environ["SOURCES"].split(",") if s.strip() in SOURCES], None
+    last = json.loads(LAST_CHECK_FILE.read_text()) if LAST_CHECK_FILE.exists() else {}
+    now = time.time()
+    due = [s for s in SLOW_SOURCES if now - last.get(s, 0) >= SLOW_SOURCE_MINUTES * 60 - 60]
+    return ["hertz"] + due, last
 
 
 def main():
-    test = "--test" in sys.argv
-    if test:
-        notify_mac("Hertz Freerider (test)", "Notifications work. TRONDHEIM SLUPPEN → OSLO SENTRUM, example car")
-        write_new_cars(["- This is a test. Alerts for Trondheim -> Oslo/Fredrikstad/Sarpsborg/Moss cars will look like this."],
-                       "Hertz Freerider: test alert")
+    if "--test" in sys.argv:
+        notify_mac("Route watch (test)", f"Notifications work. Example: {ROUTE_LABEL}")
+        write_file(NEW_CARS_FILE, "Route watch: test alert",
+                   [f"- This is a test. Alerts for {ROUTE_LABEL} will look like this.",
+                    f"\nSources: {HERTZ_SITE} · https://www.imoova.com · https://indiecampers.com/deals"])
         print("Test notification sent.")
         return
 
-    req = urllib.request.Request(API, headers={"User-Agent": "Mozilla/5.0", "Accept": "application/json"})
-    try:
-        with urllib.request.urlopen(req, timeout=30) as r:
-            groups = json.load(r)
-    except Exception as e:
-        log(f"fetch failed: {e}")
-        return
-
+    run, last = sources_to_run()
     seen = set(json.loads(SEEN_FILE.read_text())) if SEEN_FILE.exists() else set()
-    matches = []
-    for g in groups:
-        for route in g.get("routes", []):
-            if loc_matches(route["pickupLocation"], FROM_KEYWORDS) and loc_matches(route["returnLocation"], TO_KEYWORDS):
-                matches.append(route)
-
-    new = [r for r in matches if str(r["id"]) not in seen]
-    for r in new:
-        title = f"Hertz Freerider: {r['pickupLocation']['name'].title()} → {r['returnLocation']['name'].title()}"
-        msg = f"{r.get('carModel', '?')}. Hent fra {fmt(r.get('availableAt'))}, lever innen {fmt(r.get('latestReturn'))}"
-        notify_mac(title, msg)
-        log(f"NEW  {title} | {msg} | id={r['id']}")
-        seen.add(str(r["id"]))
-    if new:
-        lines = [f"- **{r['pickupLocation']['name'].title()} → {r['returnLocation']['name'].title()}**: "
-                 f"{r.get('carModel', '?')}. Hent fra {fmt(r.get('availableAt'))}, lever innen {fmt(r.get('latestReturn'))}"
-                 for r in new]
-        write_new_cars(lines, f"🚗 {len(new)} new Hertz Freerider car(s) Trondheim → Oslo/Fredrikstad/Sarpsborg/Moss")
+    new, problems, summary = [], [], []
+    for name in run:
+        if last is not None:
+            last[name] = time.time()
+        try:
+            found, info = SOURCES[name]()
+        except SourceBroken as e:
+            problems.append(f"- **{name}**: {e}")
+            summary.append(f"{name}: PROBLEM")
+            log(f"PROBLEM {e}")
+            continue
+        except Exception as e:  # network hiccup etc.: try again next run
+            summary.append(f"{name}: fetch failed ({e})")
+            continue
+        fresh = [m for m in found if m["key"] not in seen]
+        for m in fresh:
+            notify_mac(f"{m['source']}: {m['route']}", m["msg"])
+            log(f"NEW  {m['source']}: {m['route']} | {m['msg']} | {m['link']}")
+            seen.add(m["key"])
+        new += fresh
+        summary.append(f"{name}: {info}, {len(found)} matching, {len(fresh)} new")
 
     SEEN_FILE.write_text(json.dumps(sorted(seen)))
-    log(f"ok: {sum(len(g.get('routes', [])) for g in groups)} routes, {len(matches)} matching, {len(new)} new")
+    if last is not None:
+        LAST_CHECK_FILE.write_text(json.dumps(last))
+    if new:
+        write_file(NEW_CARS_FILE, f"🚗 {len(new)} new relocation(s) {ROUTE_LABEL}",
+                   [f"- **{m['source']}: {m['route']}**: {m['msg']} [Open]({m['link']})" for m in new])
+    if problems:
+        write_file(PROBLEMS_FILE, "Route watch: a site can no longer be read",
+                   problems + ["\nThe watcher keeps running for the other sites. This needs a fix in watch_hertz.py."])
+    log("; ".join(summary))
 
 
 if __name__ == "__main__":
