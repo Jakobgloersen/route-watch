@@ -1,0 +1,6 @@
+watch.log
+launchd.log
+seen.json
+__pycache__/
+.DS_Store
+new_cars.md

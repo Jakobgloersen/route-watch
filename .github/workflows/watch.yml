@@ -1,0 +1,49 @@
+name: watch
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"   # every 5 min (GitHub's minimum; runs can be a few minutes late at busy times)
+  workflow_dispatch:         # lets you start a check by hand from the Actions tab
+    inputs:
+      test:
+        description: "Send a test alert (opens a test issue)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: watch
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check hertzfreerider.no
+        run: python3 watch_hertz.py ${{ inputs.test && '--test' || '' }}
+        env:
+          SEEN_FILE: cloud_seen.json
+          NEW_CARS_FILE: new_cars.md
+
+      - name: Save seen cars / keep schedule alive
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git diff --quiet cloud_seen.json; then
+            git commit -am "Seen cars updated" && git push
+          elif [ $(( $(date +%s) - $(git log -1 --format=%ct) )) -gt 4320000 ]; then
+            # GitHub pauses schedules after 60 days without commits; nudge every 50 days
+            git commit --allow-empty -m "keepalive" && git push
+          fi
+
+      - name: Open an issue for new cars (GitHub emails you)
+        if: hashFiles('new_cars.md') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh issue create --title "$(head -n1 new_cars.md)" --body "$(tail -n +2 new_cars.md)"
