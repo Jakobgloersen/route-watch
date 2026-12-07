@@ -5,12 +5,14 @@ Sources:
   hertz   hertzfreerider.no: free one-way rental cars (public JSON feed)
   imoova  imoova.com: camper relocations, about EUR 1/night plus a booking fee (public table page)
   indie   indiecampers.com: discounted one-way camper deals (public deals page)
+  hjemferd hjemferd.no: free return cars from companies and private people (public car list)
 
 Remembers what it has already reported (seen.json) and alerts once per new match:
 a macOS notification on the Mac. On GitHub Actions, matches are written to NEW_CARS_FILE
 and opened as an issue, which GitHub emails to you. If a site changes so the watcher can
 no longer read it, that is written to PROBLEMS_FILE and opened as an issue too.
 """
+import html
 import json
 import os
 import re
@@ -24,10 +26,11 @@ from datetime import datetime
 from pathlib import Path
 
 # --- settings -------------------------------------------------------------
-FROM_KEYWORDS = ["TRONDHEIM"]                            # Hertz: Sluppen + Lufthavn (Værnes)
-TO_KEYWORDS = ["OSLO", "FREDRIKSTAD", "SARPSBORG", "MOSS"]  # OSLO includes Oslo Lufthavn (Gardermoen)
+# Hjemferd uses free-text place names, so nearby places are listed too
+FROM_KEYWORDS = ["TRONDHEIM", "HEIMDAL", "STJØRDAL", "VÆRNES", "MALVIK", "MELHUS"]
+TO_KEYWORDS = ["OSLO", "GARDERMOEN", "FREDRIKSTAD", "SARPSBORG", "MOSS"]  # OSLO includes Oslo Lufthavn
 ROUTE_LABEL = "Trondheim → Oslo/Fredrikstad/Sarpsborg/Moss"
-SLOW_SOURCE_MINUTES = 15   # on the Mac, check imoova/indie at most this often (larger pages)
+SLOW_SOURCE_MINUTES = 15   # on the Mac, check imoova/indie/hjemferd at most this often
 # --------------------------------------------------------------------------
 
 HERTZ_API = "https://hertzfreerider.no/api/transport-routes/?country=NORWAY"
@@ -35,6 +38,7 @@ HERTZ_SITE = "https://hertzfreerider.no/no-no/"
 IMOOVA_TABLE = "https://www.imoova.com/relocations/table/europe"
 INDIE_DEALS = "https://indiecampers.com/deals?pick_up_location={}"
 INDIE_PICKUPS = ["trondheim-offers"]
+HJEMFERD = "https://www.hjemferd.no"
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131 Safari/537.36"
 
 HERE = Path(__file__).resolve().parent
@@ -179,8 +183,51 @@ def check_indie():
     return found, f"{total} deals from {', '.join(INDIE_PICKUPS)}"
 
 
-SOURCES = {"hertz": check_hertz, "imoova": check_imoova, "indie": check_indie}
-SLOW_SOURCES = ["imoova", "indie"]
+def _text(fragment):
+    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", fragment))).strip()
+
+
+def check_hjemferd():
+    page = get(f"{HJEMFERD}/finn-bil")
+    if "hfPublicCarGrid" not in page:
+        raise SourceBroken("hjemferd: car list not found on /finn-bil (page layout changed?)")
+    starts = list(re.finditer(r'<div\s+id="returbil-(\d+)"', page))
+    today = datetime.now().date()
+    found = []
+    for n, m in enumerate(starts):
+        car_id = m.group(1)
+        block = page[m.start(): starts[n + 1].start() if n + 1 < len(starts) else len(page)]
+        route = re.search(r'class="hf-car-card__route">(.*?)</div>', block, re.S)
+        places = [_text(x) for x in re.findall(r"<span>(.*?)</span>", route.group(1), re.S)] if route else []
+        if len(places) < 2:
+            raise SourceBroken(f"hjemferd: could not read the route of car {car_id} (page layout changed?)")
+        frm, to = places[0], places[1]
+        if not (matches(frm, "", FROM_KEYWORDS) and matches(to, "", TO_KEYWORDS)):
+            continue
+
+        def field(label):  # "<dt>… label</dt><dd>value</dd>" in the detail view
+            f = re.search(label + r"\s*</dt>\s*<dd>(.*?)</dd>", block, re.S)
+            return _text(f.group(1)) if f else "?"
+
+        before = field("Må hentes før")
+        try:
+            if datetime.strptime(before, "%d.%m.%Y").date() < today:
+                continue  # expired listings stay on the page for a while
+        except ValueError:
+            pass
+        costs = list(dict.fromkeys(_text(x) for x in re.findall(r'class="hf-card-cost">(.*?)</span>', block, re.S)))
+        share = re.search(r'data-share-path="([^"]+)"', block)
+        found.append(match(
+            f"hjemferd:{car_id}", "Hjemferd", f"{frm} → {to}",
+            f"{field('Biltype')}, {field('Girkasse').lower()}, {field('Antall seter')} seter. "
+            f"Ledig fra {field('Ledig fra')}, må hentes før {before}. "
+            f"Inkludert: {', '.join(costs) if costs else 'ingenting'}. Gratis (biltilbyder må godkjenne).",
+            HJEMFERD + (share.group(1) if share else "/finn-bil")))
+    return found, f"{len(starts)} cars"
+
+
+SOURCES = {"hertz": check_hertz, "imoova": check_imoova, "indie": check_indie, "hjemferd": check_hjemferd}
+SLOW_SOURCES = ["imoova", "indie", "hjemferd"]
 
 
 # --- alerts -----------------------------------------------------------------
