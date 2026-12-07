@@ -31,7 +31,7 @@ from pathlib import Path
 FROM_KEYWORDS = ["TRONDHEIM", "HEIMDAL", "STJØRDAL", "VÆRNES", "MALVIK", "MELHUS"]
 TO_KEYWORDS = ["OSLO", "GARDERMOEN", "FREDRIKSTAD", "SARPSBORG", "MOSS"]  # OSLO includes Oslo Lufthavn
 ROUTE_LABEL = "Trondheim → Oslo/Fredrikstad/Sarpsborg/Moss"
-SLOW_SOURCE_MINUTES = 3    # on the Mac, check the other sites at most this often (Hertz runs every time)
+SLOW_SOURCE_MINUTES = 5    # on the Mac, check the other sites at most this often (Hertz runs every time)
 # --------------------------------------------------------------------------
 
 HERTZ_API = "https://hertzfreerider.no/api/transport-routes/?country=NORWAY"
