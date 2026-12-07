@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Watch hertzfreerider.no for relocation cars Trondheim -> Oslo / Fredrikstad / Sarpsborg.
+"""Watch hertzfreerider.no for relocation cars Trondheim -> Oslo / Fredrikstad / Sarpsborg / Moss.
 
 Polls the site's public JSON feed, remembers which routes it has already
 reported (seen.json), and sends a macOS notification for each new match.
@@ -16,7 +16,7 @@ from pathlib import Path
 
 # --- settings -------------------------------------------------------------
 FROM_KEYWORDS = ["TRONDHEIM"]            # matches TRONDHEIM SLUPPEN + TRONDHEIM LUFTHAVN (Værnes)
-TO_KEYWORDS = ["OSLO", "FREDRIKSTAD", "SARPSBORG"] # OSLO matches all Oslo stations incl. OSLO LUFTHAVN (Gardermoen)
+TO_KEYWORDS = ["OSLO", "FREDRIKSTAD", "SARPSBORG", "MOSS"] # OSLO matches all Oslo stations incl. OSLO LUFTHAVN (Gardermoen)
 # --------------------------------------------------------------------------
 
 API = "https://hertzfreerider.no/api/transport-routes/?country=NORWAY"
@@ -62,7 +62,7 @@ def main():
     test = "--test" in sys.argv
     if test:
         notify_mac("Hertz Freerider (test)", "Notifications work. TRONDHEIM SLUPPEN → OSLO SENTRUM, example car")
-        write_new_cars(["- This is a test. Alerts for Trondheim -> Oslo/Fredrikstad/Sarpsborg cars will look like this."],
+        write_new_cars(["- This is a test. Alerts for Trondheim -> Oslo/Fredrikstad/Sarpsborg/Moss cars will look like this."],
                        "Hertz Freerider: test alert")
         print("Test notification sent.")
         return
@@ -93,7 +93,7 @@ def main():
         lines = [f"- **{r['pickupLocation']['name'].title()} → {r['returnLocation']['name'].title()}**: "
                  f"{r.get('carModel', '?')}. Hent fra {fmt(r.get('availableAt'))}, lever innen {fmt(r.get('latestReturn'))}"
                  for r in new]
-        write_new_cars(lines, f"🚗 {len(new)} new Hertz Freerider car(s) Trondheim → Oslo/Fredrikstad/Sarpsborg")
+        write_new_cars(lines, f"🚗 {len(new)} new Hertz Freerider car(s) Trondheim → Oslo/Fredrikstad/Sarpsborg/Moss")
 
     SEEN_FILE.write_text(json.dumps(sorted(seen)))
     log(f"ok: {sum(len(g.get('routes', [])) for g in groups)} routes, {len(matches)} matching, {len(new)} new")
