@@ -46,4 +46,4 @@ jobs:
         if: hashFiles('new_cars.md') != ''
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh issue create --title "$(head -n1 new_cars.md)" --body "$(tail -n +2 new_cars.md)"
+        run: gh issue create --assignee "$GITHUB_REPOSITORY_OWNER" --title "$(head -n1 new_cars.md)" --body "$(tail -n +2 new_cars.md)"
