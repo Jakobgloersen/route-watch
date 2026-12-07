@@ -6,6 +6,7 @@ Sources:
   imoova  imoova.com: camper relocations, about EUR 1/night plus a booking fee (public table page)
   indie   indiecampers.com: discounted one-way camper deals (public deals page)
   hjemferd hjemferd.no: free return cars from companies and private people (public car list)
+  leiebilretur leiebilretur.no: return cars from rental companies (public JSON list)
 
 Remembers what it has already reported (seen.json) and alerts once per new match:
 a macOS notification on the Mac. On GitHub Actions, matches are written to NEW_CARS_FILE
@@ -39,6 +40,7 @@ IMOOVA_TABLE = "https://www.imoova.com/relocations/table/europe"
 INDIE_DEALS = "https://indiecampers.com/deals?pick_up_location={}"
 INDIE_PICKUPS = ["trondheim-offers"]
 HJEMFERD = "https://www.hjemferd.no"
+LEIEBILRETUR = "https://www.leiebilretur.no"
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131 Safari/537.36"
 
 HERE = Path(__file__).resolve().parent
@@ -226,8 +228,36 @@ def check_hjemferd():
     return found, f"{len(starts)} cars"
 
 
-SOURCES = {"hertz": check_hertz, "imoova": check_imoova, "indie": check_indie, "hjemferd": check_hjemferd}
-SLOW_SOURCES = ["imoova", "indie", "hjemferd"]
+def check_leiebilretur():
+    jobs = json.loads(get(f"{LEIEBILRETUR}/headless/jobs/", "application/json"))
+    if not isinstance(jobs, list):
+        raise SourceBroken("leiebilretur: unexpected response from /headless/jobs/")
+    stale_before = datetime.now().timestamp() - 7 * 86400  # the list keeps old cars from years back
+    found = []
+    for j in jobs:
+        p, d = j.get("pickupFrom") or {}, j.get("deliverTo") or {}
+        place = lambda x: " ".join(str(x.get(k) or "") for k in ("name", "line1", "city"))
+        if not (matches(place(p), "", FROM_KEYWORDS) and matches(place(d), "", TO_KEYWORDS)):
+            continue
+        try:
+            if datetime.fromisoformat(j["availableForPickup"]).timestamp() < stale_before:
+                continue
+        except (KeyError, TypeError, ValueError):
+            pass
+        extra = " ".join((j.get("extraInfo") or "").split())
+        found.append(match(
+            f"leiebilretur:{j['id']}", "Leiebilretur",
+            f"{(p.get('city') or p.get('name') or '?').title()} → {(d.get('city') or d.get('name') or '?').title()}",
+            f"{j.get('seats', '?')} seter. Hentes fra {fmt_time(j.get('availableForPickup'))}. "
+            f"Gratis drivstoff: {'ja' if j.get('freeFuel') else 'nei'}. Admin-gebyr: {j.get('adminFee', 0)} kr."
+            + (f" {extra}" if extra else ""),
+            LEIEBILRETUR))
+    return found, f"{len(jobs)} cars"
+
+
+SOURCES = {"hertz": check_hertz, "imoova": check_imoova, "indie": check_indie,
+           "hjemferd": check_hjemferd, "leiebilretur": check_leiebilretur}
+SLOW_SOURCES = ["imoova", "indie", "hjemferd", "leiebilretur"]
 
 
 # --- alerts -----------------------------------------------------------------
