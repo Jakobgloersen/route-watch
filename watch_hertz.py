@@ -31,7 +31,7 @@ from pathlib import Path
 FROM_KEYWORDS = ["TRONDHEIM", "HEIMDAL", "STJØRDAL", "VÆRNES", "MALVIK", "MELHUS"]
 TO_KEYWORDS = ["OSLO", "GARDERMOEN", "FREDRIKSTAD", "SARPSBORG", "MOSS"]  # OSLO includes Oslo Lufthavn
 ROUTE_LABEL = "Trondheim → Oslo/Fredrikstad/Sarpsborg/Moss"
-SLOW_SOURCE_MINUTES = 15   # on the Mac, check imoova/indie/hjemferd at most this often
+SLOW_SOURCE_MINUTES = 3    # on the Mac, check the other sites at most this often (Hertz runs every time)
 # --------------------------------------------------------------------------
 
 HERTZ_API = "https://hertzfreerider.no/api/transport-routes/?country=NORWAY"
@@ -280,7 +280,7 @@ def sources_to_run():
         return [s.strip() for s in os.environ["SOURCES"].split(",") if s.strip() in SOURCES], None
     last = json.loads(LAST_CHECK_FILE.read_text()) if LAST_CHECK_FILE.exists() else {}
     now = time.time()
-    due = [s for s in SLOW_SOURCES if now - last.get(s, 0) >= SLOW_SOURCE_MINUTES * 60 - 60]
+    due = [s for s in SLOW_SOURCES if now - last.get(s, 0) >= SLOW_SOURCE_MINUTES * 60 - 30]
     return ["hertz"] + due, last
 
 
