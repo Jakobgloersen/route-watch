@@ -31,15 +31,17 @@ jobs:
         env:
           SOURCES: ${{ github.event.schedule == '2-59/15 * * * *' && 'imoova,indie,hjemferd,leiebilretur' || (github.event_name == 'schedule' && 'hertz' || 'hertz,imoova,indie,hjemferd,leiebilretur') }}
           SEEN_FILE: cloud_seen.json
+          HISTORY_FILE: hertz_history.json
           NEW_CARS_FILE: new_cars.md
           PROBLEMS_FILE: problems.md
 
-      - name: Save seen cars / keep schedule alive
+      - name: Save seen cars and Hertz history / keep schedule alive
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if ! git diff --quiet cloud_seen.json; then
-            git commit -am "Seen cars updated" && git push
+          git add cloud_seen.json hertz_history.json 2>/dev/null || git add cloud_seen.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Seen cars / Hertz history updated" && git push
           elif [ $(( $(date +%s) - $(git log -1 --format=%ct) )) -gt 4320000 ]; then
             # GitHub pauses schedules after 60 days without commits; nudge every 50 days
             git commit --allow-empty -m "keepalive" && git push

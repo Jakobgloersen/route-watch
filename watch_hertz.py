@@ -12,6 +12,9 @@ Remembers what it has already reported (seen.json) and alerts once per new match
 a macOS notification on the Mac. On GitHub Actions, matches are written to NEW_CARS_FILE
 and opened as an issue, which GitHub emails to you. If a site changes so the watcher can
 no longer read it, that is written to PROBLEMS_FILE and opened as an issue too.
+
+It also logs when every Hertz route in Norway appears and disappears (HISTORY_FILE), to learn
+when Hertz posts cars and how fast they are taken. `--history` prints a summary of that log.
 """
 import html
 import json
@@ -24,6 +27,7 @@ import time
 import urllib.error
 import urllib.request
 from datetime import datetime
+from zoneinfo import ZoneInfo
 from pathlib import Path
 
 # --- settings -------------------------------------------------------------
@@ -49,6 +53,9 @@ LAST_CHECK_FILE = HERE / "last_checked.json"   # Mac only: when the slow sources
 LOG_FILE = HERE / "watch.log"
 NEW_CARS_FILE = os.environ.get("NEW_CARS_FILE", "")
 PROBLEMS_FILE = os.environ.get("PROBLEMS_FILE", "")
+HISTORY_FILE = HERE / os.environ.get("HISTORY_FILE", "hertz_history_local.json")
+OSLO = ZoneInfo("Europe/Oslo")
+hertz_routes = []   # every route from the last Hertz fetch, for the history log
 
 
 class SourceBroken(Exception):
@@ -107,6 +114,7 @@ def check_hertz():
     if not isinstance(groups, list):
         raise SourceBroken("hertz: unexpected response from the route feed")
     routes = [r for g in groups for r in g.get("routes", [])]
+    hertz_routes[:] = routes
     found = []
     for r in routes:
         p, d = r["pickupLocation"], r["returnLocation"]
@@ -275,6 +283,66 @@ def write_file(path, title, lines):
         Path(path).write_text(title + "\n" + "\n".join(lines) + "\n")
 
 
+def now_oslo():
+    return datetime.now(OSLO).strftime("%Y-%m-%d %H:%M")
+
+
+def record_history(routes, prev_check):
+    """Note when each Hertz route first appears and when it is gone (booked or expired)."""
+    if not routes:  # an empty feed is more likely a hiccup than every car being taken
+        return
+    first_run = not HISTORY_FILE.exists()
+    hist = {} if first_run else json.loads(HISTORY_FILE.read_text())
+    now = now_oslo()
+    live = {str(r["id"]): r for r in routes}
+    for rid, r in live.items():
+        if rid not in hist:
+            hist[rid] = {
+                "offer": r.get("transportOfferId"),
+                "from": r["pickupLocation"]["name"], "to": r["returnLocation"]["name"],
+                "available": r.get("availableAt"), "latest_return": r.get("latestReturn"),
+                # routes already listed when logging started have no known posting time
+                "first_seen": None if first_run else now,
+            }
+            if prev_check and not first_run:
+                hist[rid]["after"] = prev_check  # posted between this check and first_seen
+        hist[rid].pop("gone", None)
+    for rid, h in hist.items():
+        if rid not in live and "gone" not in h:
+            h["gone"] = now
+    HISTORY_FILE.write_text(json.dumps(hist, ensure_ascii=False, indent=0, sort_keys=True))
+
+
+def show_history():
+    hist = json.loads(HISTORY_FILE.read_text()) if HISTORY_FILE.exists() else {}
+    offers = {}  # one car is offered as several routes; count each car once
+    for h in hist.values():
+        if h.get("first_seen"):
+            offers.setdefault(h["offer"], h)
+    print(f"{len(offers)} cars posted since logging started ({HISTORY_FILE.name})")
+    if not offers:
+        return
+    days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+    by_day, by_hour, minutes_to_gone = {}, {}, []
+    for h in offers.values():
+        t = datetime.strptime(h["first_seen"], "%Y-%m-%d %H:%M")
+        by_day[days[t.weekday()]] = by_day.get(days[t.weekday()], 0) + 1
+        by_hour[t.hour] = by_hour.get(t.hour, 0) + 1
+    for o, h in offers.items():
+        gone = [x.get("gone") for x in hist.values() if x["offer"] == o]
+        if gone and all(gone):  # every route for this car has disappeared
+            delta = datetime.strptime(max(gone), "%Y-%m-%d %H:%M") - datetime.strptime(h["first_seen"], "%Y-%m-%d %H:%M")
+            minutes_to_gone.append(delta.total_seconds() / 60)
+    print("By weekday: " + ", ".join(f"{d} {by_day[d]}" for d in days if d in by_day))
+    print("By hour (Oslo time):")
+    for hr in sorted(by_hour):
+        print(f"  {hr:02d}:00  {'#' * by_hour[hr]} {by_hour[hr]}")
+    if minutes_to_gone:
+        minutes_to_gone.sort()
+        print(f"Gone after: median {minutes_to_gone[len(minutes_to_gone) // 2]:.0f} min, "
+              f"fastest {minutes_to_gone[0]:.0f} min ({len(minutes_to_gone)} cars)")
+
+
 def sources_to_run():
     if os.environ.get("SOURCES"):  # GitHub Actions picks the sources per schedule
         return [s.strip() for s in os.environ["SOURCES"].split(",") if s.strip() in SOURCES], None
@@ -293,7 +361,12 @@ def main():
         print("Test notification sent.")
         return
 
+    if "--history" in sys.argv:
+        show_history()
+        return
+
     run, last = sources_to_run()
+    prev_hertz = last.get("hertz") if last else None
     seen = set(json.loads(SEEN_FILE.read_text())) if SEEN_FILE.exists() else set()
     new, problems, summary = [], [], []
     for name in run:
@@ -301,6 +374,9 @@ def main():
             last[name] = time.time()
         try:
             found, info = SOURCES[name]()
+            if name == "hertz":
+                prev = datetime.fromtimestamp(prev_hertz, OSLO).strftime("%Y-%m-%d %H:%M") if prev_hertz else None
+                record_history(hertz_routes, prev)
         except SourceBroken as e:
             problems.append(f"- **{name}**: {e}")
             summary.append(f"{name}: PROBLEM")
