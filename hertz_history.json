@@ -3,6 +3,7 @@
 "available": "2026-11-16T08:30:00",
 "first_seen": null,
 "from": "ELVERUM",
+"gone": "2026-12-08 15:55",
 "latest_return": "2026-12-14T22:00:00",
 "offer": 46523,
 "to": "OSLO LUFTHAVN"
@@ -11,6 +12,7 @@
 "available": "2026-11-16T08:30:00",
 "first_seen": null,
 "from": "ELVERUM",
+"gone": "2026-12-08 15:55",
 "latest_return": "2026-12-14T22:00:00",
 "offer": 46523,
 "to": "OSLO ALNABRU"
@@ -19,6 +21,7 @@
 "available": "2026-11-16T08:30:00",
 "first_seen": null,
 "from": "ELVERUM",
+"gone": "2026-12-08 15:55",
 "latest_return": "2026-12-14T22:00:00",
 "offer": 46523,
 "to": "OSLO ØKERN"
@@ -27,6 +30,7 @@
 "available": "2026-11-16T08:30:00",
 "first_seen": null,
 "from": "ELVERUM",
+"gone": "2026-12-08 15:55",
 "latest_return": "2026-12-14T22:00:00",
 "offer": 46523,
 "to": "OSLO SENTRALSTASJON"
@@ -35,6 +39,7 @@
 "available": "2026-11-16T08:30:00",
 "first_seen": null,
 "from": "ELVERUM",
+"gone": "2026-12-08 15:55",
 "latest_return": "2026-12-14T22:00:00",
 "offer": 46523,
 "to": "OSLO SENTRUM"
@@ -115,6 +120,7 @@
 "available": "2026-11-24T07:45:00",
 "first_seen": null,
 "from": "STAVANGER SOLA",
+"gone": "2026-12-08 15:55",
 "latest_return": "2026-12-14T22:00:00",
 "offer": 46831,
 "to": "OSLO SENTRALSTASJON"
@@ -123,6 +129,7 @@
 "available": "2026-11-24T07:45:00",
 "first_seen": null,
 "from": "STAVANGER SOLA",
+"gone": "2026-12-08 15:55",
 "latest_return": "2026-12-14T22:00:00",
 "offer": 46831,
 "to": "OSLO SENTRUM"
@@ -131,6 +138,7 @@
 "available": "2026-11-24T07:45:00",
 "first_seen": null,
 "from": "STAVANGER SOLA",
+"gone": "2026-12-08 15:55",
 "latest_return": "2026-12-14T22:00:00",
 "offer": 46831,
 "to": "OSLO LUFTHAVN"
@@ -139,6 +147,7 @@
 "available": "2026-11-24T07:45:00",
 "first_seen": null,
 "from": "STAVANGER SOLA",
+"gone": "2026-12-08 15:55",
 "latest_return": "2026-12-14T22:00:00",
 "offer": 46833,
 "to": "OSLO SENTRALSTASJON"
@@ -147,6 +156,7 @@
 "available": "2026-11-24T07:45:00",
 "first_seen": null,
 "from": "STAVANGER SOLA",
+"gone": "2026-12-08 15:55",
 "latest_return": "2026-12-14T22:00:00",
 "offer": 46833,
 "to": "OSLO SENTRUM"
@@ -155,6 +165,7 @@
 "available": "2026-11-24T07:45:00",
 "first_seen": null,
 "from": "STAVANGER SOLA",
+"gone": "2026-12-08 15:55",
 "latest_return": "2026-12-14T22:00:00",
 "offer": 46833,
 "to": "OSLO LUFTHAVN"
@@ -163,6 +174,7 @@
 "available": "2026-11-24T07:45:00",
 "first_seen": null,
 "from": "STAVANGER SOLA",
+"gone": "2026-12-08 15:55",
 "latest_return": "2026-12-14T22:00:00",
 "offer": 46835,
 "to": "OSLO SENTRALSTASJON"
@@ -171,6 +183,7 @@
 "available": "2026-11-24T07:45:00",
 "first_seen": null,
 "from": "STAVANGER SOLA",
+"gone": "2026-12-08 15:55",
 "latest_return": "2026-12-14T22:00:00",
 "offer": 46835,
 "to": "OSLO SENTRUM"
@@ -179,6 +192,7 @@
 "available": "2026-11-24T07:45:00",
 "first_seen": null,
 "from": "STAVANGER SOLA",
+"gone": "2026-12-08 15:55",
 "latest_return": "2026-12-14T22:00:00",
 "offer": 46835,
 "to": "OSLO LUFTHAVN"
@@ -187,6 +201,7 @@
 "available": "2026-11-24T07:45:00",
 "first_seen": null,
 "from": "STAVANGER SOLA",
+"gone": "2026-12-08 15:55",
 "latest_return": "2026-12-14T22:00:00",
 "offer": 46836,
 "to": "OSLO SENTRALSTASJON"
@@ -195,6 +210,7 @@
 "available": "2026-11-24T07:45:00",
 "first_seen": null,
 "from": "STAVANGER SOLA",
+"gone": "2026-12-08 15:55",
 "latest_return": "2026-12-14T22:00:00",
 "offer": 46836,
 "to": "OSLO SENTRUM"
@@ -203,6 +219,7 @@
 "available": "2026-11-24T07:45:00",
 "first_seen": null,
 "from": "STAVANGER SOLA",
+"gone": "2026-12-08 15:55",
 "latest_return": "2026-12-14T22:00:00",
 "offer": 46836,
 "to": "OSLO LUFTHAVN"
@@ -211,6 +228,7 @@
 "available": "2026-11-24T07:45:00",
 "first_seen": null,
 "from": "STAVANGER SOLA",
+"gone": "2026-12-08 15:55",
 "latest_return": "2026-12-14T22:00:00",
 "offer": 46837,
 "to": "OSLO SENTRALSTASJON"
@@ -219,6 +237,7 @@
 "available": "2026-11-24T07:45:00",
 "first_seen": null,
 "from": "STAVANGER SOLA",
+"gone": "2026-12-08 15:55",
 "latest_return": "2026-12-14T22:00:00",
 "offer": 46837,
 "to": "OSLO SENTRUM"
@@ -227,6 +246,7 @@
 "available": "2026-11-24T07:45:00",
 "first_seen": null,
 "from": "STAVANGER SOLA",
+"gone": "2026-12-08 15:55",
 "latest_return": "2026-12-14T22:00:00",
 "offer": 46837,
 "to": "OSLO LUFTHAVN"
@@ -363,6 +383,7 @@
 "available": "2026-12-03T10:45:00",
 "first_seen": null,
 "from": "BERGEN MINDE",
+"gone": "2026-12-08 15:55",
 "latest_return": "2026-12-14T22:00:00",
 "offer": 47167,
 "to": "OSLO SENTRUM"
@@ -371,6 +392,7 @@
 "available": "2026-12-03T10:45:00",
 "first_seen": null,
 "from": "BERGEN MINDE",
+"gone": "2026-12-08 15:55",
 "latest_return": "2026-12-14T22:00:00",
 "offer": 47167,
 "to": "OSLO SENTRALSTASJON"
@@ -379,6 +401,7 @@
 "available": "2026-12-03T10:45:00",
 "first_seen": null,
 "from": "BERGEN MINDE",
+"gone": "2026-12-08 15:55",
 "latest_return": "2026-12-14T22:00:00",
 "offer": 47167,
 "to": "OSLO LUFTHAVN"
@@ -531,6 +554,7 @@
 "available": "2026-12-07T11:15:00",
 "first_seen": null,
 "from": "SANDEFJORD LUFTHAVN",
+"gone": "2026-12-08 15:55",
 "latest_return": "2026-12-13T22:00:00",
 "offer": 47318,
 "to": "OSLO SENTRUM"
@@ -539,6 +563,7 @@
 "available": "2026-12-07T11:15:00",
 "first_seen": null,
 "from": "SANDEFJORD LUFTHAVN",
+"gone": "2026-12-08 15:55",
 "latest_return": "2026-12-13T22:00:00",
 "offer": 47318,
 "to": "OSLO SENTRALSTASJON"
@@ -547,6 +572,7 @@
 "available": "2026-12-07T11:15:00",
 "first_seen": null,
 "from": "SANDEFJORD LUFTHAVN",
+"gone": "2026-12-08 15:55",
 "latest_return": "2026-12-13T22:00:00",
 "offer": 47318,
 "to": "OSLO LUFTHAVN"
@@ -721,6 +747,7 @@
 "available": "2026-12-07T12:00:00",
 "first_seen": "2026-12-08 04:44",
 "from": "OSLO LUFTHAVN",
+"gone": "2026-12-08 15:55",
 "latest_return": "2026-12-11T17:04:00",
 "offer": 47332,
 "to": "TRONDHEIM SLUPPEN"
@@ -729,6 +756,7 @@
 "available": "2026-12-07T12:00:00",
 "first_seen": "2026-12-08 04:44",
 "from": "OSLO LUFTHAVN",
+"gone": "2026-12-08 15:55",
 "latest_return": "2026-12-10T17:00:00",
 "offer": 47332,
 "to": "TRONDHEIM LUFTHAVN"
@@ -780,5 +808,77 @@
 "latest_return": "2026-12-14T15:00:00",
 "offer": 47340,
 "to": "NAMSOS SENTRUM"
+},
+"70614": {
+"available": "2026-12-08T08:45:00",
+"first_seen": "2026-12-08 15:55",
+"from": "TØNSBERG",
+"latest_return": "2026-12-13T22:00:00",
+"offer": 47365,
+"to": "OSLO SENTRUM"
+},
+"70615": {
+"available": "2026-12-08T08:45:00",
+"first_seen": "2026-12-08 15:55",
+"from": "TØNSBERG",
+"latest_return": "2026-12-13T22:00:00",
+"offer": 47365,
+"to": "OSLO SENTRALSTASJON"
+},
+"70616": {
+"available": "2026-12-08T08:45:00",
+"first_seen": "2026-12-08 15:55",
+"from": "TØNSBERG",
+"latest_return": "2026-12-13T22:00:00",
+"offer": 47365,
+"to": "OSLO ØKERN"
+},
+"70617": {
+"available": "2026-12-08T08:45:00",
+"first_seen": "2026-12-08 15:55",
+"from": "TØNSBERG",
+"latest_return": "2026-12-13T22:00:00",
+"offer": 47365,
+"to": "OSLO ALNABRU"
+},
+"70618": {
+"available": "2026-12-08T08:45:00",
+"first_seen": "2026-12-08 15:55",
+"from": "TØNSBERG",
+"latest_return": "2026-12-13T22:00:00",
+"offer": 47365,
+"to": "OSLO LUFTHAVN"
+},
+"70651": {
+"available": "2026-12-08T13:45:00",
+"first_seen": "2026-12-08 15:55",
+"from": "BERGEN LUFTHAVN",
+"latest_return": "2026-12-11T22:00:00",
+"offer": 47388,
+"to": "KRISTIANSAND SENTRUM"
+},
+"70652": {
+"available": "2026-12-08T13:45:00",
+"first_seen": "2026-12-08 15:55",
+"from": "BERGEN LUFTHAVN",
+"latest_return": "2026-12-11T22:00:00",
+"offer": 47388,
+"to": "KRISTIANSAND LUFTHAVN"
+},
+"70653": {
+"available": "2026-12-08T13:45:00",
+"first_seen": "2026-12-08 15:55",
+"from": "SANDEFJORD LUFTHAVN",
+"latest_return": "2026-12-11T22:00:00",
+"offer": 47389,
+"to": "KRISTIANSAND SENTRUM"
+},
+"70654": {
+"available": "2026-12-08T13:45:00",
+"first_seen": "2026-12-08 15:55",
+"from": "SANDEFJORD LUFTHAVN",
+"latest_return": "2026-12-11T22:00:00",
+"offer": 47389,
+"to": "KRISTIANSAND LUFTHAVN"
 }
 }
