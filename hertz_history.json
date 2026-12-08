@@ -667,6 +667,7 @@
 "available": "2026-12-07T12:00:00",
 "first_seen": null,
 "from": "BERGEN LUFTHAVN",
+"gone": "2026-12-08 04:44",
 "latest_return": "2026-12-12T16:01:00",
 "offer": 47329,
 "to": "OSLO LUFTHAVN"
@@ -675,6 +676,7 @@
 "available": "2026-12-07T12:00:00",
 "first_seen": null,
 "from": "BERGEN LUFTHAVN",
+"gone": "2026-12-08 04:44",
 "latest_return": "2026-12-12T16:01:00",
 "offer": 47329,
 "to": "ÅLESUND LUFTHAVN"
@@ -683,6 +685,7 @@
 "available": "2026-12-07T12:00:00",
 "first_seen": null,
 "from": "BERGEN LUFTHAVN",
+"gone": "2026-12-08 04:44",
 "latest_return": "2026-12-12T16:00:00",
 "offer": 47329,
 "to": "MOLDE LUFTHAVN"
@@ -691,6 +694,7 @@
 "available": "2026-12-07T12:00:00",
 "first_seen": null,
 "from": "BERGEN LUFTHAVN",
+"gone": "2026-12-08 04:44",
 "latest_return": "2026-12-12T15:01:00",
 "offer": 47329,
 "to": "TRONDHEIM LUFTHAVN"
@@ -699,6 +703,7 @@
 "available": "2026-12-07T12:00:00",
 "first_seen": null,
 "from": "EVENES LUFTHAVN",
+"gone": "2026-12-08 04:44",
 "latest_return": "2026-12-12T18:02:00",
 "offer": 47330,
 "to": "BODØ SENTRUM"
@@ -707,9 +712,26 @@
 "available": "2026-12-07T12:00:00",
 "first_seen": null,
 "from": "EVENES LUFTHAVN",
+"gone": "2026-12-08 04:44",
 "latest_return": "2026-12-12T18:00:00",
 "offer": 47330,
 "to": "BODØ LUFTHAVN"
+},
+"70566": {
+"available": "2026-12-07T12:00:00",
+"first_seen": "2026-12-08 04:44",
+"from": "OSLO LUFTHAVN",
+"latest_return": "2026-12-11T17:04:00",
+"offer": 47332,
+"to": "TRONDHEIM SLUPPEN"
+},
+"70567": {
+"available": "2026-12-07T12:00:00",
+"first_seen": "2026-12-08 04:44",
+"from": "OSLO LUFTHAVN",
+"latest_return": "2026-12-10T17:00:00",
+"offer": 47332,
+"to": "TRONDHEIM LUFTHAVN"
 },
 "70568": {
 "available": "2026-12-07T12:15:00",
