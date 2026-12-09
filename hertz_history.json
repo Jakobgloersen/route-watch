@@ -450,6 +450,7 @@
 "available": "2026-12-04T12:15:00",
 "first_seen": null,
 "from": "OSLO ALNABRU",
+"gone": "2026-12-09 13:39",
 "latest_return": "2026-12-13T22:00:00",
 "offer": 47226,
 "to": "BERGEN MINDE"
@@ -458,6 +459,7 @@
 "available": "2026-12-04T12:15:00",
 "first_seen": null,
 "from": "OSLO ALNABRU",
+"gone": "2026-12-09 13:39",
 "latest_return": "2026-12-13T22:00:00",
 "offer": 47226,
 "to": "BERGEN LUFTHAVN"
@@ -884,5 +886,29 @@
 "latest_return": "2026-12-11T22:00:00",
 "offer": 47389,
 "to": "KRISTIANSAND LUFTHAVN"
+},
+"70675": {
+"available": "2026-12-10T07:00:00",
+"first_seen": "2026-12-09 13:39",
+"from": "TRONDHEIM LUFTHAVN",
+"latest_return": "2026-12-13T22:00:00",
+"offer": 47395,
+"to": "BODØ LUFTHAVN"
+},
+"70703": {
+"available": "2026-12-09T09:45:00",
+"first_seen": "2026-12-09 13:39",
+"from": "SKI",
+"latest_return": "2026-12-14T09:45:00",
+"offer": 47413,
+"to": "DRAMMEN"
+},
+"70704": {
+"available": "2026-12-09T10:00:00",
+"first_seen": "2026-12-09 13:39",
+"from": "TRONDHEIM SLUPPEN",
+"latest_return": "2026-12-13T22:45:00",
+"offer": 47414,
+"to": "BODØ LUFTHAVN"
 }
 }
