@@ -661,6 +661,7 @@
 "available": "2026-12-07T12:00:00",
 "first_seen": null,
 "from": "BERGEN LUFTHAVN",
+"gone": "2026-12-09 02:06",
 "latest_return": "2026-12-12T12:00:00",
 "offer": 47328,
 "to": "OSLO LUFTHAVN"
@@ -669,6 +670,7 @@
 "available": "2026-12-07T12:00:00",
 "first_seen": null,
 "from": "BERGEN LUFTHAVN",
+"gone": "2026-12-09 02:06",
 "latest_return": "2026-12-12T12:00:00",
 "offer": 47328,
 "to": "ÅLESUND LUFTHAVN"
@@ -677,6 +679,7 @@
 "available": "2026-12-07T12:00:00",
 "first_seen": null,
 "from": "BERGEN LUFTHAVN",
+"gone": "2026-12-09 02:06",
 "latest_return": "2026-12-12T12:00:00",
 "offer": 47328,
 "to": "MOLDE LUFTHAVN"
@@ -685,6 +688,7 @@
 "available": "2026-12-07T12:00:00",
 "first_seen": null,
 "from": "BERGEN LUFTHAVN",
+"gone": "2026-12-09 02:06",
 "latest_return": "2026-12-12T12:00:00",
 "offer": 47328,
 "to": "TRONDHEIM LUFTHAVN"
