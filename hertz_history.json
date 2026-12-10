@@ -255,6 +255,7 @@
 "available": "2026-11-26T13:00:00",
 "first_seen": null,
 "from": "SARPSBORG",
+"gone": "2026-12-10 04:37",
 "latest_return": "2026-12-11T22:00:00",
 "offer": 46912,
 "to": "TØNSBERG"
@@ -263,6 +264,7 @@
 "available": "2026-11-26T13:00:00",
 "first_seen": null,
 "from": "SARPSBORG",
+"gone": "2026-12-10 04:37",
 "latest_return": "2026-12-11T22:05:00",
 "offer": 46912,
 "to": "LARVIK"
@@ -410,6 +412,7 @@
 "available": "2026-12-03T12:30:00",
 "first_seen": null,
 "from": "TØNSBERG",
+"gone": "2026-12-10 04:37",
 "latest_return": "2026-12-14T22:00:00",
 "offer": 47176,
 "to": "OSLO SENTRALSTASJON"
@@ -418,6 +421,7 @@
 "available": "2026-12-03T12:30:00",
 "first_seen": null,
 "from": "TØNSBERG",
+"gone": "2026-12-10 04:37",
 "latest_return": "2026-12-14T22:00:00",
 "offer": 47176,
 "to": "OSLO SENTRUM"
@@ -426,6 +430,7 @@
 "available": "2026-12-03T12:30:00",
 "first_seen": null,
 "from": "TØNSBERG",
+"gone": "2026-12-10 04:37",
 "latest_return": "2026-12-14T22:00:00",
 "offer": 47176,
 "to": "OSLO ØKERN"
@@ -434,6 +439,7 @@
 "available": "2026-12-03T12:30:00",
 "first_seen": null,
 "from": "TØNSBERG",
+"gone": "2026-12-10 04:37",
 "latest_return": "2026-12-14T22:00:00",
 "offer": 47176,
 "to": "OSLO ALNABRU"
@@ -442,6 +448,7 @@
 "available": "2026-12-03T12:30:00",
 "first_seen": null,
 "from": "TØNSBERG",
+"gone": "2026-12-10 04:37",
 "latest_return": "2026-12-14T22:00:00",
 "offer": 47176,
 "to": "OSLO LUFTHAVN"
@@ -500,6 +507,7 @@
 "available": "2026-12-07T11:00:00",
 "first_seen": null,
 "from": "SANDEFJORD LUFTHAVN",
+"gone": "2026-12-10 04:37",
 "latest_return": "2026-12-13T22:00:00",
 "offer": 47316,
 "to": "OSLO SENTRUM"
@@ -508,6 +516,7 @@
 "available": "2026-12-07T11:00:00",
 "first_seen": null,
 "from": "SANDEFJORD LUFTHAVN",
+"gone": "2026-12-10 04:37",
 "latest_return": "2026-12-13T22:00:00",
 "offer": 47316,
 "to": "OSLO SENTRALSTASJON"
@@ -516,6 +525,7 @@
 "available": "2026-12-07T11:00:00",
 "first_seen": null,
 "from": "SANDEFJORD LUFTHAVN",
+"gone": "2026-12-10 04:37",
 "latest_return": "2026-12-13T22:00:00",
 "offer": 47316,
 "to": "OSLO LUFTHAVN"
@@ -859,6 +869,7 @@
 "available": "2026-12-08T13:45:00",
 "first_seen": "2026-12-08 15:55",
 "from": "BERGEN LUFTHAVN",
+"gone": "2026-12-10 04:37",
 "latest_return": "2026-12-11T22:00:00",
 "offer": 47388,
 "to": "KRISTIANSAND SENTRUM"
@@ -867,6 +878,7 @@
 "available": "2026-12-08T13:45:00",
 "first_seen": "2026-12-08 15:55",
 "from": "BERGEN LUFTHAVN",
+"gone": "2026-12-10 04:37",
 "latest_return": "2026-12-11T22:00:00",
 "offer": 47388,
 "to": "KRISTIANSAND LUFTHAVN"
