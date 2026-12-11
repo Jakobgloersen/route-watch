@@ -273,6 +273,7 @@
 "available": "2026-11-27T17:45:00",
 "first_seen": "2026-12-10 19:53",
 "from": "LYNGDAL",
+"gone": "2026-12-11 10:29",
 "latest_return": "2026-12-17T17:45:00",
 "offer": 46946,
 "to": "STAVANGER LUFTHAVN"
@@ -986,5 +987,61 @@
 "latest_return": "2026-12-14T22:00:00",
 "offer": 47442,
 "to": "BERGEN LUFTHAVN"
+},
+"70798": {
+"available": "2026-12-11T08:00:00",
+"first_seen": "2026-12-11 10:29",
+"from": "SOGNDAL KAUPANGER",
+"latest_return": "2026-12-15T19:11:00",
+"offer": 47469,
+"to": "ÅLESUND SENTRUM"
+},
+"70799": {
+"available": "2026-12-11T08:00:00",
+"first_seen": "2026-12-11 10:29",
+"from": "SOGNDAL KAUPANGER",
+"latest_return": "2026-12-15T19:11:00",
+"offer": 47469,
+"to": "ÅLESUND LUFTHAVN"
+},
+"70800": {
+"available": "2026-12-11T08:00:00",
+"first_seen": "2026-12-11 10:29",
+"from": "SOGNDAL KAUPANGER",
+"latest_return": "2026-12-15T19:00:00",
+"offer": 47469,
+"to": "MOLDE LUFTHAVN"
+},
+"70801": {
+"available": "2026-12-11T08:00:00",
+"first_seen": "2026-12-11 10:29",
+"from": "SOGNDAL KAUPANGER",
+"latest_return": "2026-12-15T19:11:00",
+"offer": 47469,
+"to": "TRONDHEIM LUFTHAVN"
+},
+"70810": {
+"available": "2026-12-11T12:00:00",
+"first_seen": "2026-12-11 10:29",
+"from": "TROMSØ LUFTHAVN",
+"latest_return": "2026-12-19T22:00:00",
+"offer": 47477,
+"to": "NARVIK"
+},
+"70811": {
+"available": "2026-12-11T12:00:00",
+"first_seen": "2026-12-11 10:29",
+"from": "TROMSØ LUFTHAVN",
+"latest_return": "2026-12-19T22:00:00",
+"offer": 47477,
+"to": "EVENES LUFTHAVN"
+},
+"70812": {
+"available": "2026-12-11T12:00:00",
+"first_seen": "2026-12-11 10:29",
+"from": "TROMSØ LUFTHAVN",
+"latest_return": "2026-12-19T22:00:00",
+"offer": 47477,
+"to": "HARSTAD SENTRUM"
 }
 }
