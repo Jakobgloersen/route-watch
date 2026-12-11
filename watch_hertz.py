@@ -375,6 +375,9 @@ def main():
         try:
             found, info = SOURCES[name]()
             if name == "hertz":
+                # forget Hertz cars that are no longer listed, so a cancelled booking that comes back alerts again
+                listed = {m["key"] for m in found}
+                seen -= {k for k in seen if k.startswith("hertz:") and k not in listed}
                 prev = datetime.fromtimestamp(prev_hertz, OSLO).strftime("%Y-%m-%d %H:%M") if prev_hertz else None
                 record_history(hertz_routes, prev)
         except SourceBroken as e:
